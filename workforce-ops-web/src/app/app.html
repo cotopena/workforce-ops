@@ -1,0 +1,179 @@
+<main class="shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Portfolio MVP</p>
+      <h1>Workforce Operations Console</h1>
+      <p class="intro">
+        A weekend-scale MVP built to demonstrate hands-on experience with the
+        stack gaps that matter for enterprise workforce software: Angular,
+        ASP.NET Core, C#, PostgreSQL, MongoDB, RabbitMQ, and operational
+        visibility through Grafana and Prometheus.
+      </p>
+      <p class="banner">{{ banner() }}</p>
+    </div>
+
+    <aside class="stack-panel" aria-labelledby="stack-title">
+      <h2 id="stack-title">Tech Stack</h2>
+      <ul class="stack-list">
+        @for (item of techStack; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+      <p class="stack-note">
+        Frontend focuses on accessible manager workflows. Backend focuses on
+        API delivery, persistence, queue-driven events, health endpoints, and
+        metrics.
+      </p>
+    </aside>
+  </section>
+
+  <section class="summary-grid" aria-label="Dashboard summary">
+    <article class="summary-card">
+      <span>Open incidents</span>
+      <strong>{{ summary()?.openIncidents ?? 0 }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Critical incidents</span>
+      <strong>{{ summary()?.criticalIncidents ?? 0 }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Pending shift swaps</span>
+      <strong>{{ summary()?.pendingShiftSwaps ?? 0 }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Approved today</span>
+      <strong>{{ summary()?.approvedToday ?? 0 }}</strong>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Coverage incidents</h2>
+        <p>Manager-facing queue for shift coverage and operational risk.</p>
+      </div>
+
+      <div class="incident-list">
+        @for (incident of incidents(); track incident.id) {
+          <article class="incident-card" [class.critical]="incidentTone(incident) === 'critical'">
+            <div class="incident-topline">
+              <span class="incident-pill" [class]="incidentTone(incident)">
+                {{ incident.severity }}
+              </span>
+              <span>{{ incident.teamName }}</span>
+            </div>
+            <h3>{{ incident.title }}</h3>
+            <p>{{ incident.primaryAction }}</p>
+            <dl>
+              <div>
+                <dt>Missing</dt>
+                <dd>{{ incident.missingEmployeesCount }}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{{ incident.status }}</dd>
+              </div>
+              <div>
+                <dt>Manager</dt>
+                <dd>{{ incident.assignedManager }}</dd>
+              </div>
+            </dl>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="panel panel-form">
+      <div class="panel-header">
+        <h2>Create shift swap</h2>
+        <p>Angular form that hits the ASP.NET Core API and can trigger RabbitMQ publication.</p>
+      </div>
+
+      <form class="swap-form" (ngSubmit)="submitShiftSwap()">
+        <label>
+          Employee name
+          <input [(ngModel)]="form.employeeName" name="employeeName" required />
+        </label>
+
+        <label>
+          Employee ID
+          <input [(ngModel)]="form.employeeId" name="employeeId" required />
+        </label>
+
+        <label>
+          Original shift
+          <input [(ngModel)]="form.originalShift" name="originalShift" required />
+        </label>
+
+        <label>
+          Requested shift
+          <input [(ngModel)]="form.requestedShift" name="requestedShift" required />
+        </label>
+
+        <label>
+          Reason
+          <textarea [(ngModel)]="form.reason" name="reason" rows="4" required></textarea>
+        </label>
+
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Create swap request' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Approval queue</h2>
+        <p>Pending and approved requests backed by PostgreSQL or in-memory fallback.</p>
+      </div>
+
+      <div class="swap-list">
+        @for (shiftSwap of shiftSwaps(); track shiftSwap.id) {
+          <article
+            class="swap-card"
+            [class.selected]="isSelectedShiftSwap(shiftSwap)"
+            (click)="selectShiftSwap(shiftSwap.id)"
+          >
+            <div class="swap-headline">
+              <div>
+                <h3>{{ shiftSwap.employeeName }}</h3>
+                <p>{{ shiftSwap.employeeId }} · {{ shiftSwap.requestedShift }}</p>
+              </div>
+              <span class="status-pill" [class.approved]="shiftSwap.status === 'Approved'">
+                {{ shiftSwap.status }}
+              </span>
+            </div>
+
+            <p>{{ shiftSwap.reason }}</p>
+
+            @if (shiftSwap.status === 'Pending') {
+              <button type="button" class="ghost-button" (click)="approveShiftSwap(shiftSwap); $event.stopPropagation()">
+                Approve in queue
+              </button>
+            }
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Audit timeline</h2>
+        <p>MongoDB-backed trail intended to show API and worker-side event processing.</p>
+      </div>
+
+      <div class="audit-list">
+        @for (entry of auditTimeline(); track entry.id) {
+          <article class="audit-entry">
+            <div class="audit-topline">
+              <strong>{{ entry.eventType }}</strong>
+              <span>{{ entry.occurredAt | date: 'MMM d, y · h:mm a' }}</span>
+            </div>
+            <p>{{ entry.summary }}</p>
+            <small>Actor: {{ entry.actor }}</small>
+          </article>
+        }
+      </div>
+    </section>
+  </section>
+</main>

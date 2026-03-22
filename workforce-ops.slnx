@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="workforce-ops-api/workforce-ops-api.csproj" />
+  <Project Path="workforce-ops-worker/workforce-ops-worker.csproj" />
+</Solution>

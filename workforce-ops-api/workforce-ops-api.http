@@ -1,0 +1,39 @@
+@workforce_ops_api_HostAddress = http://localhost:8080
+
+GET {{workforce_ops_api_HostAddress}}/api/dashboard/summary
+Accept: application/json
+
+###
+
+GET {{workforce_ops_api_HostAddress}}/api/incidents
+Accept: application/json
+
+###
+
+GET {{workforce_ops_api_HostAddress}}/api/shift-swaps
+Accept: application/json
+
+###
+
+POST {{workforce_ops_api_HostAddress}}/api/shift-swaps
+Content-Type: application/json
+
+{
+  "employeeName": "Jordan Lee",
+  "employeeId": "W-1008",
+  "originalShift": "2026-03-22 Day Shift",
+  "requestedShift": "2026-03-23 Swing Shift",
+  "reason": "Trade requested for certification workshop"
+}
+
+###
+
+POST {{workforce_ops_api_HostAddress}}/api/shift-swaps/1/approve
+Content-Type: application/json
+
+{
+  "approverName": "Avery Chen",
+  "note": "Approved due to shift coverage recovery plan."
+}
+
+###
